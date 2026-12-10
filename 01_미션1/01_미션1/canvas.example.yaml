@@ -1,0 +1,10 @@
+# 학교 Canvas 주소와 개인 토큰을 따옴표 안에 입력하세요.
+base_url: "https://canvas.ssu.ac.kr"
+token: ""
+
+# 비워 두면 현재 학기 강의와 공지 기간을 자동으로 선택합니다.
+course_id:
+start_date:
+end_date:
+
+output: "output/canvas.md"

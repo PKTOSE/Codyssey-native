@@ -1,0 +1,6 @@
+data/
+output/
+__pycache__/
+.venv/
+/canvas.yaml
+/canvas.local.yaml
