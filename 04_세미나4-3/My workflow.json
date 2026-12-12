@@ -1,0 +1,523 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://copa.codyssey.kr/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  model: \"gemini-3-flash\",\n  messages: [\n    {\n      role: \"user\",\n      content: `주제: ${$json.topic}\n\n이 주제로 한국어 인스타그램 캡션 1개를 작성해.\n첫 문장은 관심을 끌 수 있게 쓰고, 친근한 말투로 2~4문장으로 구성해.\n캡션 아래 한 줄을 비우고 주제와 관련된 해시태그 10개를 넣어.\n안내 문구, 제목, 다른 버전 없이 캡션과 해시태그만 출력해.`\n    }\n  ]\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "85a68953-c2c2-4105-af71-d546f18ab8f3",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "eM9yPq5Y9tSItrN8",
+          "name": "Codyssey"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://copa.codyssey.kr/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  model: \"claude-sonnet-4\",\n  max_tokens: 2048,\n  messages: [\n    {\n      role: \"user\",\n      content: `주제: ${$json.topic}\n\n이 주제로 한국어 블로그 글 1편을 작성해.\nMarkdown 제목(#) 1개와 소제목(##) 3개를 사용해.\n제목과 소제목을 제외한 본문은 공백 포함 550~750자로 작성해.\n각 소제목에서 독자가 활용할 수 있는 팁이나 예시를 하나씩 제시해.\n확인되지 않은 최신 소식, 수치, 출처는 지어내지 마.\n마지막 문장까지 완결하고, 안내 문구 없이 블로그 글만 출력해.`\n    }\n  ]\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        208
+      ],
+      "id": "e0314bf7-942c-477f-a40b-d420be6f4bd9",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "eM9yPq5Y9tSItrN8",
+          "name": "Codyssey"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://copa.codyssey.kr/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  model: \"gpt-5.5\",\n  messages: [\n    {\n      role: \"user\",\n      content: `주제: ${$json.topic}\n\n이 주제로 X 게시물 1개를 작성해. 핵심 팁 하나를 첫 문장에 넣고,\n해시태그까지 포함해 한글 120자 이내로 써. 게시물 본문만 출력해.`\n    }\n  ]\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        -192
+      ],
+      "id": "7f013265-c2c2-41ba-9b3d-cf6c589e6f95",
+      "name": "HTTP Request2",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "eM9yPq5Y9tSItrN8",
+          "name": "Codyssey"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "주제를 입력하세요",
+        "formDescription": "주제를 입력하면 인스타그램, 블로그, X용 초안을 생성합니다.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "생성하실 주제는 어떤것인가요?",
+              "fieldName": "topic",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.7,
+      "position": [
+        -96,
+        0
+      ],
+      "id": "49c191cb-424d-4d39-98a3-d9f0d4b421c0",
+      "name": "On form submission",
+      "webhookId": "a35f418f-2926-432f-92f6-77d25184bf05"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://copa.codyssey.kr/api/v1/images",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  model: \"gpt-image-2\",\n  prompt: `주제: ${$json.topic}\n\n이 주제를 한눈에 전달하는 소셜 미디어용 대표 이미지 한 장을 만들어줘.\n핵심 소재를 중앙에 두고, 플랫폼마다 다르게 잘라도 소재가 남도록 주변에 여백을 둬.\n이미지에 글자, 로고, 워터마크를 넣지 마.`,\n  size: \"1024x1024\",\n  response_format: \"b64_json\"\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        416
+      ],
+      "id": "f365d823-18e5-4c1e-944e-18b446cce3de",
+      "name": "HTTP Request3",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "eM9yPq5Y9tSItrN8",
+          "name": "Codyssey"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pageId": {
+          "__rl": true,
+          "value": "https://app.notion.com/p/42b8bae11e188036ad91c3e02e2ee4eb?source=copy_link",
+          "mode": "url"
+        },
+        "title": "={{ $('On form submission').first().json.topic + '_' + DateTime.fromISO($('On form submission').first().json.submittedAt).setZone('Asia/Seoul').toFormat('yyMMdd_HH:mm') }}",
+        "blockUi": {
+          "blockValues": [
+            {
+              "type": "heading_2",
+              "textContent": "x"
+            },
+            {
+              "textContent": "={{ $('HTTP Request2').first().json.choices[0].message.content }}"
+            },
+            {
+              "type": "heading_2",
+              "textContent": "인스타그램"
+            },
+            {
+              "textContent": "={{ $('HTTP Request').first().json.choices[0].message.content }}"
+            },
+            {
+              "type": "heading_2",
+              "textContent": "블로그"
+            },
+            {
+              "textContent": "={{ $('HTTP Request1').first().json.choices[0].message.content }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 3,
+      "position": [
+        784,
+        96
+      ],
+      "id": "c8ce9e25-12fd-4742-83e0-0ad631bf80ba",
+      "name": "Create a page",
+      "executeOnce": true,
+      "credentials": {
+        "notionApi": {
+          "id": "s57Ukq48yW1gu5bj",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        576,
+        64
+      ],
+      "id": "a8c184a8-ca90-4580-88e3-778d51086809",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "result.images[0].b64_json",
+        "options": {
+          "fileName": "대표이미지.png",
+          "mimeType": "image/png"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        512,
+        416
+      ],
+      "id": "417337aa-db14-43d2-b29e-7a8446a253d7",
+      "name": "PNG 변환"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.notion.com/v1/file_uploads",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2025-09-03"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "\t{\"mode\":\"single_part\",\"filename\":\"대표이미지.png\",\"content_type\":\"image/png\"}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        800,
+        416
+      ],
+      "id": "17742f87-45d7-4643-9f68-26ba9d7df048",
+      "name": "Notion 업로드 생성",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "IDmjbxv8hlTYeHw8",
+          "name": "Notion"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch"
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        1104,
+        272
+      ],
+      "id": "5d7e96a8-2e59-4ea1-b932-4b6a3a8c325c",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://api.notion.com/v1/file_uploads/' + $('Notion 업로드 생성').first().json.id + '/send' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2025-09-03"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1376,
+        224
+      ],
+      "id": "1b3ee5ce-648b-4712-89c0-a269c312ab3c",
+      "name": "Notion에 PNG 전송",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "IDmjbxv8hlTYeHw8",
+          "name": "Notion"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch"
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        1600,
+        96
+      ],
+      "id": "b4d7f565-ec1a-477f-93cd-e8b1935360f3",
+      "name": "Merge2"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ 'https://api.notion.com/v1/blocks/' + $json.id + '/children' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2025-09-03"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  children: [\n    {\n      type: \"image\",\n      image: {\n        type: \"file_upload\",\n        file_upload: {\n          id: $('Notion 업로드 생성').first().json.id\n        }\n      }\n    }\n  ]\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1840,
+        96
+      ],
+      "id": "b4105bbf-dc39-4e81-abf7-53dda134f613",
+      "name": "페이지에 이미지 추가",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "IDmjbxv8hlTYeHw8",
+          "name": "Notion"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Create a page": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Create a page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "PNG 변환",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PNG 변환": {
+      "main": [
+        [
+          {
+            "node": "Notion 업로드 생성",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion 업로드 생성": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Notion에 PNG 전송",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion에 PNG 전송": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "페이지에 이미지 추가",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8fe8dd96-7c0b-4900-92c5-d59ade3eb62c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8c68c4b6b9253fa6b5f3432d00af178df6de83eca6ade7139b6bf7e8a149064e"
+  },
+  "nodeGroups": [],
+  "id": "6nkhAHUNCCrGPiBh",
+  "tags": []
+}
